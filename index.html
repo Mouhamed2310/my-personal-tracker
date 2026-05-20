@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F0F14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tracker" />
+  <title>Personal Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══════════════════════════════════════
+       PAGE ACCUEIL
+  ══════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+    <div class="topbar">
+      <div>
+        <h1 id="home-greeting">Bonjour</h1>
+        <p id="home-hijri" style="font-size:12px;color:var(--text-secondary);margin-top:2px"></p>
+      </div>
+      <span class="date-pill" id="home-date"></span>
+    </div>
+
+    <!-- Bloc prières -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title">
+          <i class="ti ti-moon" style="color:var(--purple)"></i> Prières
+        </span>
+        <span class="card-link" onclick="App.showPage('prayers')">
+          Voir <i class="ti ti-chevron-right" style="font-size:13px"></i>
+        </span>
+      </div>
+      <div style="background:var(--purple-light);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border)">
+        <div>
+          <p style="font-size:11px;color:var(--purple-text);font-weight:500;margin:0">Prochaine prière</p>
+          <p id="home-next-prayer" style="font-size:17px;font-weight:600;color:var(--text-primary);margin:3px 0 0">—</p>
+          <p id="home-prayer-cd" style="font-size:12px;color:var(--purple-text);margin:3px 0 0">—</p>
+        </div>
+        <p id="home-next-time" style="font-size:26px;font-weight:600;color:var(--purple-text)">—</p>
+      </div>
+      <div id="home-prayer-row" style="display:flex;border-top:0.5px solid var(--border)"></div>
+    </div>
+
+    <!-- Bloc habitudes -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title">
+          <i class="ti ti-check" style="color:var(--green)"></i> Habitudes du jour
+        </span>
+        <span class="card-link" onclick="App.showPage('habits')">
+          Voir <i class="ti ti-chevron-right" style="font-size:13px"></i>
+        </span>
+      </div>
+      <div style="padding:10px 14px 4px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:13px;color:var(--text-secondary)">Progression</span>
+          <strong id="home-hab-txt" style="font-size:13px;color:var(--green-text)">0 / 0</strong>
+        </div>
+        <div class="prog-bar">
+          <div id="home-hab-fill" class="prog-fill" style="width:0%;background:var(--green)"></div>
+        </div>
+      </div>
+      <div id="home-next-habit" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:0.5px solid var(--border)">
+        <div style="width:32px;height:32px;border-radius:9px;background:var(--teal-light);display:flex;align-items:center;justify-content:center">
+          <i class="ti ti-check" style="color:var(--teal-text)"></i>
+        </div>
+        <div>
+          <p style="font-size:13px;font-weight:500;color:var(--text-primary);margin:0">Aucune tâche restante</p>
+          <p style="font-size:11px;color:var(--text-secondary);margin:2px 0 0">Toutes les habitudes sont cochées !</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloc stats semaine -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title">
+          <i class="ti ti-chart-bar" style="color:var(--amber)"></i> Succès de la semaine
+        </span>
+        <span class="card-link" onclick="App.showPage('stats')">
+          Voir <i class="ti ti-chevron-right" style="font-size:13px"></i>
+        </span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="label"><i class="ti ti-moon" style="color:var(--purple)"></i>Prières</div>
+          <div class="value text-purple" id="home-week-prayers">— <span style="font-size:13px;font-weight:400;color:var(--text-secondary)">/ 35</span></div>
+          <div class="sub"><span class="streak-badge" id="home-p-streak"><i class="ti ti-flame"></i>0j</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="label"><i class="ti ti-check" style="color:var(--green)"></i>Habitudes</div>
+          <div class="value text-green" id="home-week-habits">—<span style="font-size:13px;font-weight:400">%</span></div>
+          <div class="sub"><span class="streak-badge" id="home-h-streak"><i class="ti ti-flame"></i>0j</span></div>
+        </div>
+      </div>
+      <div id="home-week-bars" style="display:flex;gap:5px;padding:0 14px 12px;align-items:flex-end;height:52px"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE PRIÈRES
+  ══════════════════════════════════════ -->
+  <div id="page-prayers" class="page">
+    <div class="topbar">
+      <h1 style="color:var(--purple-text)">Prières</h1>
+      <span class="date-pill" id="prayers-date"></span>
+    </div>
+    <div id="prayers-list"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE HABITUDES
+  ══════════════════════════════════════ -->
+  <div id="page-habits" class="page">
+    <div id="habits-main-view">
+      <div class="topbar">
+        <h1>Habitudes</h1>
+        <span class="date-pill" id="habits-date"></span>
+      </div>
+
+      <!-- Progression -->
+      <div style="margin:0 14px 10px;background:var(--bg-card);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:13px;color:var(--text-secondary)">Progression du jour</span>
+          <strong id="hab-prog-txt" style="font-size:13px;color:var(--green-text)">0 / 0</strong>
+        </div>
+        <div class="prog-bar">
+          <div id="hab-prog-fill" class="prog-fill" style="width:0%;background:var(--green)"></div>
+        </div>
+      </div>
+
+      <div id="habits-list"></div>
+
+      <button class="add-btn" onclick="HabitsPage.showAddForm()">
+        <i class="ti ti-plus"></i> Nouvelle habitude
+      </button>
+    </div>
+
+    <!-- Formulaire ajout -->
+    <div id="habits-add-view" style="display:none;padding:0 14px">
+      <div class="topbar" style="padding:16px 0 12px">
+        <button class="back-btn" onclick="App.showPage('habits')">
+          <i class="ti ti-arrow-left"></i>
+        </button>
+        <h1 style="font-size:18px">Nouvelle habitude</h1>
+        <span></span>
+      </div>
+
+      <div class="form-group">
+        <label>Nom de l'habitude</label>
+        <input type="text" id="habit-name-input" placeholder="Ex : Méditation 10 min" />
+      </div>
+      <div class="form-group">
+        <label>Catégorie</label>
+        <select id="habit-cat-select">
+          <option value="ecole">École</option>
+          <option value="sport">Sport</option>
+          <option value="perso" selected>Perso</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Heure (optionnel)</label>
+        <input type="time" id="habit-time-input" />
+      </div>
+      <div class="form-group">
+        <label>Jours actifs</label>
+        <div id="days-selector" style="display:flex;gap:6px;margin-top:4px"></div>
+      </div>
+      <button class="btn-primary" id="add-habit-submit">Ajouter l'habitude</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE SPORT
+  ══════════════════════════════════════ -->
+  <div id="page-sport" class="page">
+    <div class="topbar">
+      <h1>Sport</h1>
+      <span class="date-pill" id="sport-date"></span>
+    </div>
+
+    <!-- Métriques du jour -->
+    <div class="metric-grid" style="margin-bottom:0">
+      <div class="metric-card">
+        <div class="label"><i class="ti ti-flame" style="color:var(--amber)"></i>Calories brûlées</div>
+        <div class="value text-amber" id="sport-cal">0<span style="font-size:13px;font-weight:400"> kcal</span></div>
+        <div class="sub">Aujourd'hui</div>
+      </div>
+      <div class="metric-card">
+        <div class="label"><i class="ti ti-clock" style="color:var(--blue-text)"></i>Durée totale</div>
+        <div class="value text-blue" id="sport-dur">0<span style="font-size:13px;font-weight:400"> min</span></div>
+        <div class="sub">Aujourd'hui</div>
+      </div>
+      <div class="metric-card">
+        <div class="label"><i class="ti ti-weight" style="color:var(--purple-text)"></i>Poids</div>
+        <div class="value text-purple" id="sport-weight">—<span style="font-size:14px;font-weight:400"> kg</span></div>
+        <div class="sub" id="sport-weight-trend">Non renseigné</div>
+      </div>
+      <div class="metric-card">
+        <div class="label"><i class="ti ti-calendar-week" style="color:var(--green-text)"></i>Séances / semaine</div>
+        <div class="value text-green" id="sport-sessions-week">0</div>
+        <div class="sub">Cette semaine</div>
+      </div>
+    </div>
+
+    <div class="section-sep" style="margin-top:10px"><p class="section-label">Séances du jour</p></div>
+    <div id="sport-sessions-list" style="padding:0 14px"></div>
+
+    <button class="add-btn" onclick="SportPage.showAddForm()">
+      <i class="ti ti-plus"></i> Ajouter une séance
+    </button>
+
+    <!-- Formulaire ajout séance -->
+    <div id="sport-add-form" style="display:none;padding:0 14px">
+      <div style="display:flex;align-items:center;gap:10px;padding:16px 0 12px">
+        <button class="back-btn" onclick="SportPage.hideAddForm()"><i class="ti ti-arrow-left"></i></button>
+        <span style="font-size:18px;font-weight:600">Nouvelle séance</span>
+      </div>
+      <div class="form-group">
+        <label>Type d'activité</label>
+        <select id="sport-type-select">
+          <option value="Musculation">Musculation</option>
+          <option value="Course">Course à pied</option>
+          <option value="Natation">Natation</option>
+          <option value="Vélo">Vélo</option>
+          <option value="Football">Football</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Durée (minutes)</label>
+        <input type="number" id="sport-dur-input" placeholder="60" min="1" max="300" />
+      </div>
+      <div class="form-group">
+        <label>Calories brûlées (optionnel)</label>
+        <input type="number" id="sport-cal-input" placeholder="300" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Poids du jour (kg)</label>
+        <input type="number" id="sport-weight-input" placeholder="75.0" step="0.1" />
+      </div>
+      <div class="form-group">
+        <label>Notes (optionnel)</label>
+        <input type="text" id="sport-notes-input" placeholder="Ex : Séance dos/biceps" />
+      </div>
+      <button class="btn-primary" onclick="SportPage.addSession()">Enregistrer la séance</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE STATS
+  ══════════════════════════════════════ -->
+  <div id="page-stats" class="page">
+    <div class="topbar">
+      <h1>Statistiques</h1>
+      <div class="period-switch">
+        <button class="ps-btn stats-ps-btn active" onclick="StatsPage.switchPeriod('week')">Semaine</button>
+        <button class="ps-btn stats-ps-btn" onclick="StatsPage.switchPeriod('month')">Mois</button>
+      </div>
+    </div>
+
+    <!-- Anneaux du jour -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="ti ti-calendar-today" style="color:var(--amber)"></i> Aujourd'hui</span>
+        <span id="stats-today-date" style="font-size:12px;color:var(--text-secondary)"></span>
+      </div>
+      <div id="stats-rings" style="display:flex;justify-content:space-around;padding:14px 10px"></div>
+    </div>
+
+    <!-- Métriques semaine -->
+    <div class="metric-grid" id="stats-metrics"></div>
+
+    <!-- Graphique -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="ti ti-chart-bar" style="color:var(--amber)"></i> Succès par jour</span>
+        <div style="display:flex;gap:10px;font-size:11px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#4A4298;display:inline-block"></span>Prières</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#1D9E75;display:inline-block"></span>Habitudes</span>
+        </div>
+      </div>
+      <div style="padding:10px 12px 4px;height:160px">
+        <canvas id="stats-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- Heatmap prières -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="ti ti-calendar" style="color:var(--purple)"></i> Prières du mois</span>
+      </div>
+      <div id="stats-heatmap" style="padding:10px 12px 4px;overflow-x:auto"></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 10px">
+        <span style="font-size:10px;color:var(--text-secondary)">Non accomplie</span>
+        <div style="display:flex;gap:3px">
+          <div style="width:13px;height:13px;border-radius:3px;background:var(--bg-card2);border:0.5px solid var(--border)"></div>
+          <div style="width:13px;height:13px;border-radius:3px;background:#3C3489"></div>
+          <div style="width:13px;height:13px;border-radius:3px;background:#534AB7"></div>
+          <div style="width:13px;height:13px;border-radius:3px;background:#7F77DD"></div>
+        </div>
+        <span style="font-size:10px;color:var(--text-secondary)">Accomplie</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       BOTTOM NAVIGATION
+  ══════════════════════════════════════ -->
+  <nav id="bottom-nav">
+    <div class="nav-item active" onclick="App.showPage('home')" data-page="home">
+      <i class="ti ti-home"></i>
+      <span>Accueil</span>
+    </div>
+    <div class="nav-item" onclick="App.showPage('prayers')" data-page="prayers">
+      <i class="ti ti-moon"></i>
+      <span>Prières</span>
+    </div>
+    <div class="nav-item" onclick="App.showPage('habits')" data-page="habits">
+      <i class="ti ti-check"></i>
+      <span>Habitudes</span>
+    </div>
+    <div class="nav-item" onclick="App.showPage('sport')" data-page="sport">
+      <i class="ti ti-run"></i>
+      <span>Sport</span>
+    </div>
+    <div class="nav-item" onclick="App.showPage('stats')" data-page="stats">
+      <i class="ti ti-chart-bar"></i>
+      <span>Stats</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ══ Scripts ══ -->
+<script src="js/storage.js"></script>
+<script src="js/prayers.js"></script>
+<script src="js/prayers-page.js"></script>
+<script src="js/habits.js"></script>
+<script src="js/sport.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
